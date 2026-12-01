@@ -112,7 +112,7 @@ export async function listarArbol(
   const r = await peticionGithub(url, cabecerasGithub(ACCEPT_API, opciones.token), "repositorio", MAX_BYTES_JSON, opciones);
   if (!r.ok) return r;
   if (r.valor.truncado) {
-    return fallo({ tipo: "respuesta_invalida", mensaje: "El repositorio es demasiado grande para revisarlo." });
+    return fallo({ tipo: "demasiado_grande", mensaje: "El repositorio es demasiado grande para revisarlo." });
   }
   const datos = esquemaArbol.safeParse(parsearJson(r.valor.texto));
   if (!datos.success) return respuestaInvalida();

@@ -29,6 +29,10 @@ Solo personal interno (revisores). Hay login. No hay registro público: los usua
 
 Patrones de secretos (C6): `sk-ant-`, `sk-proj-`/`sk-` + 20 caracteres, `AIza` + 35, `ghp_`/`github_pat_`, `-----BEGIN ... PRIVATE KEY-----`, un JWT con `"role":"service_role"`, `SUPABASE_SERVICE_ROLE_KEY=` con valor. La `anon key` de Supabase NO es secreta: no marcarla como fallo.
 
+**Casos especiales** (decididos por el usuario el 2026-12-01):
+- Si GitHub limita las peticiones, las comprobaciones que no se pudieron hacer (C3–C8) se marcan como ⚠️ aviso con «Límite de GitHub alcanzado, reintenta en X minutos». No es culpa del candidato.
+- Si el repositorio no existe o es privado (C3 ❌), C4–C8 se marcan como ❌ fallo con «No se pudo comprobar: el repositorio no es accesible».
+
 **Puntuación:** ok = 1, aviso = 0,5, fallo = 0; sobre 8, mostrada sobre 10. Semáforo global: rojo si C1, C3 o C6 fallan; verde si todo ok; ámbar en otro caso.
 
 ## Datos (Supabase)

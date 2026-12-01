@@ -11,6 +11,8 @@ export type TipoErrorGithub =
   | "prohibido"
   | "http"
   | "respuesta_invalida"
+  /** El árbol del repositorio pasa del tamaño máximo que se lee. */
+  | "demasiado_grande"
   | "ruta_invalida"
   | "timeout"
   | "red";
