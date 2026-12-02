@@ -43,7 +43,7 @@ export async function crearRevision(
   if (!resultado.ok) return resultado.estado;
 
   // `redirect` lanza una excepción interna de Next: va fuera de cualquier try/catch.
-  // El informe /revisiones/[id] llega en T7; de momento se vuelve al listado.
+  // Se revalida el listado (tiene una fila más) y se abre el informe recién creado.
   revalidatePath(RUTA_INICIO);
-  redirect(RUTA_INICIO);
+  redirect(`/revisiones/${resultado.id}`);
 }

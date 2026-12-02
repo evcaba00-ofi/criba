@@ -105,6 +105,31 @@ export const esquemaNuevaRevision = z.object({
   notas: esquemaNotas,
 });
 
+const esquemaUrls = z.object({ url_app: esquemaUrlApp, url_repo: esquemaUrlRepo });
+
+/**
+ * Vuelve a validar las URLs de una revisión guardada antes de repetirla
+ * (por si la fila se editó fuera de la app). Mismas reglas que al crearla.
+ */
+export function validarUrlsRevision(entrada: {
+  url_app: unknown;
+  url_repo: unknown;
+}): { ok: true; url_app: string; url_repo: string } | { ok: false } {
+  const r = esquemaUrls.safeParse({
+    url_app: comoTexto(entrada.url_app),
+    url_repo: comoTexto(entrada.url_repo),
+  });
+  return r.success ? { ok: true, ...r.data } : { ok: false };
+}
+
+/** Formato de uuid de Postgres (cualquier versión), sin distinguir mayúsculas. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** ¿Es un id de revisión con formato válido? Evita consultas con basura. */
+export function esUuid(valor: unknown): valor is string {
+  return typeof valor === "string" && UUID.test(valor);
+}
+
 function comoTexto(valor: unknown): string {
   return typeof valor === "string" ? valor : "";
 }

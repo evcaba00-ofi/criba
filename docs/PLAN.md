@@ -13,7 +13,7 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 | T5 | Login con Supabase Auth y protección de rutas (todo salvo `/login` requiere sesión) | D-04, D-05, D-06 | aprobada | 2 |
 | T5.1 | Corregir error de Next «unstable value `Date.now()` while prerendering» en la cabecera (aparece con sesión real) | D-06, D-12 | aprobada | 1 |
 | T6 | Pantalla `/revisiones/nueva` + Server Action que valida, ejecuta las comprobaciones y guarda | D-02, D-06, D-09, D-10, D-17 (validación zod con los mismos límites que la BD: candidato 1–200, URLs ≤ 2048, notas ≤ 5000) | aprobada | 2 |
-| T7 | Pantallas `/` (listado) y `/revisiones/[id]` (informe + volver a ejecutar) | D-02, D-09, D-15, D-16, D-17 | pendiente | 0 |
+| T7 | Pantallas `/` (listado) y `/revisiones/[id]` (informe + volver a ejecutar) | D-02, D-09, D-15, D-16, D-17 | aprobada | 1 |
 | T8 | README de despliegue y revisión final (clon limpio, historial sin secretos). Incluir nota de Windows: Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`) | D-18, D-19, D-01 | pendiente | 0 |
 
 ## Registro
@@ -40,3 +40,5 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 - 2026-12-02 — T6, vuelta 1: testing devuelve 1 fallo — [D-06/D-07 + casos especiales] el límite global de 50 s descarta el informe entero si GitHub va lento (se pierden C1/C2) y no cancela las peticiones pendientes; se pide un plazo con AbortSignal dentro de la revisión, de modo que C3–C8 salgan en aviso transitorio y el informe se guarde. Resto (D-02, D-04, D-05, D-09, D-10, D-11, D-17 en código) correcto. Devuelto a develop.
 - 2026-12-02 — T6 aprobada por testing en la vuelta 2 (306 tests, build OK). Plazo global de 40 s con AbortSignal propagado a cada petición (probado con fetch real contra servidor lento: sockets cerrados); al vencer, C3–C8 en aviso transitorio y el informe se guarda. `maxDuration = 60`. develop detectó y corrigió además que no se pasaba `GITHUB_TOKEN`. Pendiente: prueba real con Supabase desde el navegador y vista a 375 px.
 - 2026-12-02 — Prueba real de T6: el usuario crea una revisión desde el navegador (plantilla pública de Vercel). Fila guardada en Supabase con su `user_id`, notas, resultado C1–C8, puntuación 7,5 y semáforo ámbar.
+- 2026-12-02 — Arranca T7 (listado e informe con volver a ejecutar). Al crear, la redirección pasa a `/revisiones/[id]`.
+- 2026-12-02 — T7 aprobada por testing a la primera (339 tests, build OK). Listado en tarjetas, informe C1–C8 con jsonb validado con zod, «Volver a ejecutar» como UPDATE de la misma fila (decisión del orquestador). Aceptado: con Cache Components la página «No encontrada» sale con HTTP 200 (sin fuga de datos, `noindex`). Pendiente: prueba con sesión real y vista a 375 px.

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FetchLike, ResolverDns } from "../net";
 import { crearRevisionConDependencias, type DependenciasCrear } from "../revisiones/crear";
+import { type DependenciasReejecutar, reejecutarRevisionConDependencias } from "../revisiones/reejecutar";
 import { ejecutarRevision } from "./revision";
 
 /**
@@ -138,6 +139,27 @@ describe("crearRevisionConDependencias + ejecutarRevision con GitHub lento", () 
     ]);
     expect(fila?.semaforo).toBe("ambar");
     expect(senales.length).toBeGreaterThan(0);
+    for (const s of senales) expect(s.aborted).toBe(true);
+  });
+});
+
+describe("reejecutarRevisionConDependencias + ejecutarRevision con GitHub lento", () => {
+  it("actualiza la misma fila con C4–C8 en aviso transitorio", async () => {
+    const { fetchMock, senales } = simularGithubLento();
+    const id = "3f0c2b1e-8a4d-4c3b-9e2f-1a2b3c4d5e6f";
+    const actualizar = vi.fn<DependenciasReejecutar["actualizar"]>(async () => ({ ok: true, valor: null }));
+    const r = await reejecutarRevisionConDependencias(id, {
+      leer: async () => ({ ok: true, valor: { url_app: URL_APP, url_repo: URL_REPO } }),
+      ejecutar: (entrada, plazo) => ejecutarRevision(entrada, { fetch: fetchMock, resolver, signal: plazo }),
+      actualizar,
+      plazoMs: 30,
+      tiempoMaximoMs: 5_000,
+    });
+    expect(r).toEqual({ ok: true, id });
+    const [idActualizado, cambios] = actualizar.mock.calls[0] ?? [];
+    expect(idActualizado).toBe(id);
+    expect(cambios?.resultado.map((c) => c.estado)).toEqual(["ok", "ok", "ok", ...Array(5).fill("aviso")]);
+    expect(cambios?.semaforo).toBe("ambar");
     for (const s of senales) expect(s.aborted).toBe(true);
   });
 });
