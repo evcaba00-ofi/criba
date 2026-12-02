@@ -53,8 +53,14 @@ create index if not exists revisiones_user_id_created_at_idx
 -- Se quitan todos los permisos a `anon` (visitante sin sesión) como
 -- segunda barrera: aunque RLS ya le impediría ver filas, así ni siquiera
 -- puede consultar la tabla a través de la API pública.
+-- A `authenticated` también se le quita todo y luego se le dan solo los
+-- cuatro permisos que usa la app (leer, crear, editar, borrar). Así pierde
+-- TRUNCATE (que se salta RLS), REFERENCES y TRIGGER, que Supabase concede
+-- por defecto. Quitar todo y conceder lo justo deja claro el resultado
+-- final y se puede ejecutar varias veces sin error.
 -- ---------------------------------------------------------------------
 revoke all on table public.revisiones from anon;
+revoke all on table public.revisiones from authenticated;
 grant select, insert, update, delete on table public.revisiones to authenticated;
 
 -- ---------------------------------------------------------------------
