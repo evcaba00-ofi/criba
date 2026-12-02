@@ -35,6 +35,13 @@ Cada tarea, sus vueltas de revisión y las decisiones tomadas están en [`docs/P
 - Una cuenta de **Supabase** (el plan gratuito sirve).
 - Una cuenta de **Vercel** (el plan gratuito sirve) y el repositorio subido a **GitHub**, para desplegar.
 
+## Obtener el código
+
+```bash
+git clone https://github.com/evcaba00-ofi/criba.git
+cd criba
+```
+
 ## Variables de entorno
 
 ```bash
