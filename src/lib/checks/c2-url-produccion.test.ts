@@ -24,6 +24,25 @@ describe("C2 — URL de producción", () => {
     expect(r.evidencia).toEqual(["Host: criba-git-main-equipo.vercel.app"]);
   });
 
+  it("fallo: alias de rama con guiones en el nombre de la rama", () => {
+    expect(comprobarUrlProduccion("https://criba-git-feature-login-equipo.vercel.app").estado).toBe("fallo");
+  });
+
+  it("ok: -git- que no sigue el formato proyecto-git-rama-equipo", () => {
+    expect(comprobarUrlProduccion("https://mi-git-tool.vercel.app").estado).toBe("ok");
+    expect(esUrlDeVistaPrevia("git-tool.vercel.app")).toBe(false);
+    expect(esUrlDeVistaPrevia("git-main-equipo.vercel.app")).toBe(false);
+    expect(esUrlDeVistaPrevia("criba-git-.vercel.app")).toBe(false);
+    expect(esUrlDeVistaPrevia("criba-git--equipo.vercel.app")).toBe(false);
+    expect(esUrlDeVistaPrevia("criba-git-main-.vercel.app")).toBe(false);
+    expect(esUrlDeVistaPrevia("-git-main-equipo.vercel.app")).toBe(false);
+  });
+
+  it("ok: dominio propio con -git- nunca es vista previa", () => {
+    expect(comprobarUrlProduccion("https://mi-git-tool-x.ejemplo.com").estado).toBe("ok");
+    expect(esUrlDeVistaPrevia("criba-git-main-equipo.ejemplo.com")).toBe(false);
+  });
+
   it("fallo: segmento hash de despliegue", () => {
     expect(comprobarUrlProduccion("https://criba-a1b2c3d4e-equipo.vercel.app/").estado).toBe("fallo");
     expect(comprobarUrlProduccion("https://mi-app-7xk2pq9zz-equipo-projects.vercel.app/").estado).toBe("fallo");

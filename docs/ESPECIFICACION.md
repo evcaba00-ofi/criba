@@ -33,6 +33,10 @@ Patrones de secretos (C6): `sk-ant-`, `sk-proj-`/`sk-` + 20 caracteres, `AIza` +
 - Si GitHub limita las peticiones, las comprobaciones que no se pudieron hacer (C3–C8) se marcan como ⚠️ aviso con «Límite de GitHub alcanzado, reintenta en X minutos». No es culpa del candidato.
 - Si el repositorio no existe o es privado (C3 ❌), C4–C8 se marcan como ❌ fallo con «No se pudo comprobar: el repositorio no es accesible».
 
+**Casos especiales** (decididos por el usuario el 2026-12-02):
+- Si GitHub falla de forma pasajera (error 5xx, timeout), las comprobaciones afectadas (C3–C8) se marcan como ⚠️ aviso con indicación de reintentar. No es culpa del candidato.
+- C2: `-git-` solo cuenta como vista previa si sigue el formato de Vercel `proyecto-git-rama-equipo.vercel.app` (al menos un tramo de rama y otro de equipo después de `-git-`). `mi-git-tool.vercel.app` es ✅.
+
 **Puntuación:** ok = 1, aviso = 0,5, fallo = 0; sobre 8, mostrada sobre 10. Semáforo global: rojo si C1, C3 o C6 fallan; verde si todo ok; ámbar en otro caso.
 
 ## Datos (Supabase)
