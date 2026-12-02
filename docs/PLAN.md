@@ -8,9 +8,9 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 | T2 | Utilidades de red seguras: validación de URL (`https`), protección SSRF con resolución DNS, redirecciones manuales (máx. 5), timeout 8 s, lectura limitada a 200 KB; cliente GitHub con `GITHUB_TOKEN` opcional y detección de límite | D-03, D-05, D-06, D-07, D-08, D-13, D-14 | aprobada | 2 |
 | T3 | Comprobaciones C1–C8 como funciones puras en `src/lib/checks/` + puntuación y semáforo global, con tests (ok/aviso/fallo, sin red) | D-13, D-14, D-15, D-16 | aprobada | 2 |
 | T3.1 | Afinar C2: `-git-` solo es vista previa con formato `proyecto-git-rama-equipo` | D-14, D-15 | aprobada | 1 |
-| T4 | Migración SQL `revisiones` con RLS en `supabase/migrations/` | D-04 | en curso | 0 |
+| T4 | Migración SQL `revisiones` con RLS en `supabase/migrations/` | D-04 | aprobada | 1 |
 | T5 | Login con Supabase Auth y protección de rutas (todo salvo `/login` requiere sesión) | D-04, D-05, D-06 | pendiente | 0 |
-| T6 | Pantalla `/revisiones/nueva` + Server Action que valida, ejecuta las comprobaciones y guarda | D-02, D-06, D-09, D-10, D-17 | pendiente | 0 |
+| T6 | Pantalla `/revisiones/nueva` + Server Action que valida, ejecuta las comprobaciones y guarda | D-02, D-06, D-09, D-10, D-17 (validación zod con los mismos límites que la BD: candidato 1–200, URLs ≤ 2048, notas ≤ 5000) | pendiente | 0 |
 | T7 | Pantallas `/` (listado) y `/revisiones/[id]` (informe + volver a ejecutar) | D-02, D-09, D-15, D-16, D-17 | pendiente | 0 |
 | T8 | README de despliegue y revisión final (clon limpio, historial sin secretos). Incluir nota de Windows: Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`) | D-18, D-19, D-01 | pendiente | 0 |
 
@@ -25,3 +25,4 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 - 2026-12-01 — T3 aprobada por testing en la vuelta 2 (239 tests). Pendiente de decisión del usuario: (1) aviso vs. fallo en C3–C8 por errores transitorios de GitHub (hoy: aviso); (2) afinar el patrón `-git-` de C2 para evitar falsos positivos como `mi-git-tool.vercel.app`.
 - 2026-12-02 — El usuario decide: (1) errores pasajeros de GitHub → aviso en C3–C8 (se mantiene el comportamiento actual); (2) afinar el patrón `-git-` de C2 (nueva tarea T3.1). Ambas en ESPECIFICACION.md. Arrancan T3.1 y T4 en paralelo (archivos independientes).
 - 2026-12-02 — T3.1 aprobada por testing a la primera (242 tests). Nota: `mi-git-tool-x.vercel.app` cuenta como vista previa (encaja con proyecto-git-rama-equipo); inevitable sin más información.
+- 2026-12-02 — T4 aprobada por testing a la primera (242 tests, build OK). El fallo de `npm test` que vio develop era el problema conocido de la unidad en minúscula (desde `C:\` pasa). Notas: (1) endurecer quitando `TRUNCATE/REFERENCES/TRIGGER` a `authenticated` (hoy no explotable desde la API) — pendiente de decidir; (2) T6 debe validar con los mismos límites de longitud que la BD.
