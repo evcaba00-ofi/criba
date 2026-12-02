@@ -10,7 +10,7 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 | T3.1 | Afinar C2: `-git-` solo es vista previa con formato `proyecto-git-rama-equipo` | D-14, D-15 | aprobada | 1 |
 | T4 | Migración SQL `revisiones` con RLS en `supabase/migrations/` | D-04 | aprobada | 1 |
 | T4.1 | Endurecer migración: quitar `TRUNCATE/REFERENCES/TRIGGER` a `authenticated` en `revisiones` | D-04 | aprobada | 1 |
-| T5 | Login con Supabase Auth y protección de rutas (todo salvo `/login` requiere sesión) | D-04, D-05, D-06 | pendiente | 0 |
+| T5 | Login con Supabase Auth y protección de rutas (todo salvo `/login` requiere sesión) | D-04, D-05, D-06 | aprobada | 2 |
 | T6 | Pantalla `/revisiones/nueva` + Server Action que valida, ejecuta las comprobaciones y guarda | D-02, D-06, D-09, D-10, D-17 (validación zod con los mismos límites que la BD: candidato 1–200, URLs ≤ 2048, notas ≤ 5000) | pendiente | 0 |
 | T7 | Pantallas `/` (listado) y `/revisiones/[id]` (informe + volver a ejecutar) | D-02, D-09, D-15, D-16, D-17 | pendiente | 0 |
 | T8 | README de despliegue y revisión final (clon limpio, historial sin secretos). Incluir nota de Windows: Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`) | D-18, D-19, D-01 | pendiente | 0 |
@@ -29,3 +29,6 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 - 2026-12-02 — T4 aprobada por testing a la primera (242 tests, build OK). El fallo de `npm test` que vio develop era el problema conocido de la unidad en minúscula (desde `C:\` pasa). Notas: (1) endurecer quitando `TRUNCATE/REFERENCES/TRIGGER` a `authenticated` (hoy no explotable desde la API) — pendiente de decidir; (2) T6 debe validar con los mismos límites de longitud que la BD.
 - 2026-12-02 — El usuario aprueba el endurecimiento de permisos (T4.1). Arranca.
 - 2026-12-02 — T4.1 aprobada por testing a la primera: `revoke all` + grant CRUD a `authenticated`; sin impacto en `service_role`, FK ni `auth.uid()`. Siguiente: T5.
+- 2026-12-02 — Arranca T5 (login y protección de rutas). Next 16.4.6: el antiguo `middleware` ahora se llama `proxy`.
+- 2026-12-02 — T5, vuelta 1: testing devuelve 1 fallo — [D-06] «Cerrar sesión» con `signOut()` global no borra las cookies si falla la red, y el usuario sigue dentro sin aviso; se pide `scope: "local"`. Pasa además todas las pruebas de redirección, cookies falsificadas, XSS en el email y ausencia de secretos en el HTML. Devuelto a develop.
+- 2026-12-02 — T5 aprobada por testing en la vuelta 2 (265 tests, build OK). Cierre de sesión con `scope: "local"` + borrado manual de cookies `sb-*-auth-token` si falla; probado contra el servidor real con cookies falsificadas. Decisiones aceptadas: `getClaims()` (usuario borrado sigue dentro ≤ 1 h), cierre solo en este dispositivo. Pendiente con Supabase real: login correcto, refresco de sesión, cierre con éxito, 429.
