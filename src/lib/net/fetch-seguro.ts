@@ -6,8 +6,10 @@ import {
   type Resultado,
   TIMEOUT_MS,
   errorDeFetch,
+  errorDePlazo,
   exito,
   fallo,
+  senalConPlazo,
 } from "./errores";
 
 /**
@@ -54,6 +56,11 @@ export interface OpcionesFetchSeguro {
   maxBytes?: number;
   /** Si es `false` no se descarga el cuerpo (más rápido). Por defecto `true`. */
   leerCuerpo?: boolean;
+  /**
+   * Plazo global de la revisión. Al abortarse se cancela la petición en curso
+   * y no se pide ningún salto más.
+   */
+  signal?: AbortSignal;
 }
 
 const CABECERAS: Record<string, string> = {
@@ -75,8 +82,15 @@ export async function fetchSeguro(
   const saltos: Salto[] = [];
   let actual = urlInicial;
 
+  const plazo = opciones.signal;
+  /** Si venció el plazo global, el error lo dice (no «8 segundos»). */
+  const errorDe = (error: unknown, url: string): ErrorRed =>
+    plazo?.aborted ? errorDePlazo(url) : errorDeFetch(error, url);
+
   for (let intento = 0; intento <= MAX_REDIRECCIONES; intento++) {
+    if (plazo?.aborted) return fallo(errorDePlazo(actual));
     const destino = await validarDestino(actual, resolver, timeoutMs);
+    if (plazo?.aborted) return fallo(errorDePlazo(actual));
     if (!destino.ok) {
       if (saltos.length === 0) return destino;
       return fallo({
@@ -94,10 +108,10 @@ export async function fetchSeguro(
         credentials: "omit",
         cache: "no-store",
         headers: CABECERAS,
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: senalConPlazo(timeoutMs, plazo),
       });
     } catch (error) {
-      return fallo(errorDeFetch(error, url));
+      return fallo(errorDe(error, url));
     }
     saltos.push({ url, status: respuesta.status });
 
@@ -122,7 +136,7 @@ export async function fetchSeguro(
         cuerpo = leido.texto;
         cuerpoTruncado = leido.truncado;
       } catch (error) {
-        return fallo(errorDeFetch(error, url));
+        return fallo(errorDe(error, url));
       }
     }
     return exito({

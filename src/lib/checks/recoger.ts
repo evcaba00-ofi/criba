@@ -1,4 +1,5 @@
 import {
+  ERROR_PLAZO_GITHUB,
   type DatosRepo,
   type ErrorGithub,
   type OpcionesGithub,
@@ -33,6 +34,11 @@ export interface DependenciasRevision {
   timeoutMs?: number;
   /** Lecturas de archivos en paralelo. Por defecto 8. */
   concurrencia?: number;
+  /**
+   * Plazo global de la revisión. Al vencer se cancelan las peticiones
+   * pendientes; lo que no se pudo comprobar queda en aviso (transitorio).
+   */
+  signal?: AbortSignal;
 }
 
 const MAX_AGENTES_LEIDOS = 20;
@@ -60,6 +66,7 @@ export async function recogerApp(urlApp: string, deps: DependenciasRevision): Pr
     resolver: deps.resolver,
     timeoutMs: deps.timeoutMs,
     leerCuerpo: false,
+    signal: deps.signal,
   });
   if (!r.ok) return { tipo: "error", urlInicial: urlApp, error: r.error };
   return { tipo: "respuesta", urlInicial: urlApp, status: r.valor.status, urlFinal: r.valor.urlFinal, saltos: r.valor.saltos };
@@ -103,7 +110,13 @@ export async function recogerRepositorio(urlRepo: string, deps: DependenciasRevi
   const parseada = parsearUrlGithub(urlRepo);
   if (!parseada.ok) return { tipo: "sin_repo", c3: { ok: false, error: parseada.error } };
 
-  const opciones: OpcionesGithub = { token: deps.token, fetch: deps.fetch, ahora: deps.ahora, timeoutMs: deps.timeoutMs };
+  const opciones: OpcionesGithub = {
+    token: deps.token,
+    fetch: deps.fetch,
+    ahora: deps.ahora,
+    timeoutMs: deps.timeoutMs,
+    signal: deps.signal,
+  };
   const repo = await obtenerRepo(parseada.valor, opciones);
   if (!repo.ok) return { tipo: "sin_repo", c3: { ok: false, error: repo.error, ...parseada.valor } };
   const c3: DatosC3 = { ok: true, repo: repo.valor };
@@ -126,6 +139,9 @@ export async function recogerRepositorio(urlRepo: string, deps: DependenciasRevi
   const aLeer = [...new Set([...obligatorios, ...candidatos])].slice(0, MAX_ARCHIVOS_ESCANEO);
   const aEscanear = aLeer.filter((r) => esCandidato.has(r));
   const lecturas = await leerVarios(repo.valor, aLeer, opciones, deps.concurrencia ?? 8);
+  // Si venció el plazo, faltan lecturas: C4–C8 no serían fiables y quedan en
+  // aviso «reintenta» (mismo trato que un timeout de GitHub). C3 sí se sabe.
+  if (deps.signal?.aborted) return { tipo: "sin_arbol", c3, error: ERROR_PLAZO_GITHUB };
   const archivo = (ruta: string): ArchivoRepo => ({
     ruta,
     lectura: lecturas.get(ruta) ?? { ok: false, mensaje: "No se pudo leer el archivo." },

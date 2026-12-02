@@ -180,3 +180,41 @@ describe("listarArbol", () => {
     expect(!r.ok && r.error.tipo).toBe("limite");
   });
 });
+
+describe("plazo global de la revisión", () => {
+  function colgada(_url: string, init: RequestInit): Promise<Response> {
+    return new Promise((_resolver, rechazar) => {
+      init.signal?.addEventListener("abort", () => rechazar(init.signal?.reason));
+    });
+  }
+
+  it("al vencer cancela la petición en curso y lo dice claramente (no «8 segundos»)", async () => {
+    const controlador = new AbortController();
+    setTimeout(() => controlador.abort(), 10);
+    const fetchMock = vi.fn<FetchLike>(colgada);
+    const r = await obtenerRepo(repo, { fetch: fetchMock, signal: controlador.signal });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error.tipo).toBe("timeout");
+      expect(r.error.mensaje).toContain("GitHub está tardando demasiado");
+    }
+    expect(fetchMock.mock.calls[0]?.[1].signal?.aborted).toBe(true);
+  });
+
+  it("con el plazo ya vencido no hace la petición", async () => {
+    const fetchMock = vi.fn<FetchLike>(async () => json(datosRepo));
+    const r = await obtenerRepo(repo, { fetch: fetchMock, signal: AbortSignal.abort() });
+    expect(r.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("su propio timeout de 8 s sigue funcionando aunque haya plazo", async () => {
+    const r = await obtenerRepo(repo, {
+      fetch: colgada,
+      timeoutMs: 10,
+      signal: new AbortController().signal,
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.mensaje).toContain("8 segundos");
+  });
+});

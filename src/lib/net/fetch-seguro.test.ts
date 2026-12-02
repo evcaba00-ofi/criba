@@ -193,3 +193,42 @@ describe("fetchSeguro", () => {
     expect(r.ok && r.valor.cuerpo).toBe("");
   });
 });
+
+describe("fetchSeguro con plazo global", () => {
+  it("al vencer cancela la petición en curso con un mensaje propio", async () => {
+    const controlador = new AbortController();
+    setTimeout(() => controlador.abort(), 10);
+    const fetchMock = vi.fn<FetchLike>(
+      (_url, init) =>
+        new Promise((_resolver, rechazar) => {
+          init.signal?.addEventListener("abort", () => rechazar(init.signal?.reason));
+        }),
+    );
+    const r = await fetchSeguro("https://lenta.ejemplo.com", {
+      fetch: fetchMock,
+      resolver: dnsPublico,
+      signal: controlador.signal,
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error.tipo).toBe("timeout");
+      expect(r.error.mensaje).toContain("tiempo máximo de la revisión");
+    }
+    expect(fetchMock.mock.calls[0]?.[1].signal?.aborted).toBe(true);
+  });
+
+  it("no sigue redirecciones una vez vencido el plazo", async () => {
+    const controlador = new AbortController();
+    const fetchMock = vi.fn<FetchLike>(async () => {
+      controlador.abort();
+      return redireccion("https://otra.ejemplo.com/");
+    });
+    const r = await fetchSeguro("https://app.ejemplo.com", {
+      fetch: fetchMock,
+      resolver: dnsPublico,
+      signal: controlador.signal,
+    });
+    expect(r.ok).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

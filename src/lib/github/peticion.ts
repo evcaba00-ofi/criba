@@ -1,5 +1,5 @@
 import { leerCuerpoLimitado } from "../net/cuerpo";
-import { type Resultado, TIMEOUT_MS, esTimeout, exito, fallo } from "../net/errores";
+import { type Resultado, TIMEOUT_MS, esTimeout, exito, fallo, senalConPlazo } from "../net/errores";
 import type { FetchLike } from "../net/fetch-seguro";
 import { type ErrorGithub, type QueSeBusca, errorDeRespuestaGithub } from "./errores";
 
@@ -18,6 +18,11 @@ export interface OpcionesGithub {
   /** Reloj inyectable para calcular los minutos del límite. */
   ahora?: () => number;
   timeoutMs?: number;
+  /**
+   * Plazo global de la revisión. Al abortarse se cancelan las peticiones en
+   * curso y las siguientes ni se hacen (no gastan cupo de GitHub, D-08).
+   */
+  signal?: AbortSignal;
 }
 
 export interface CuerpoGithub {
@@ -33,6 +38,12 @@ export function cabecerasGithub(accept: string, token: string | undefined): Reco
   if (token) cabeceras.Authorization = `Bearer ${token}`;
   return cabeceras;
 }
+
+/** GitHub no terminó antes del plazo global de la revisión. Es transitorio. */
+export const ERROR_PLAZO_GITHUB: ErrorGithub = {
+  tipo: "timeout",
+  mensaje: "GitHub está tardando demasiado en responder y se superó el tiempo máximo de la revisión.",
+};
 
 function errorDeExcepcion(error: unknown): ErrorGithub {
   if (esTimeout(error)) {
@@ -65,6 +76,8 @@ export async function peticionGithub(
 ): Promise<Resultado<CuerpoGithub, ErrorGithub>> {
   const hacerFetch: FetchLike = opciones.fetch ?? ((u, init) => fetch(u, init));
   const ahora = opciones.ahora ?? Date.now;
+  const plazo = opciones.signal;
+  if (plazo?.aborted) return fallo(ERROR_PLAZO_GITHUB);
   try {
     const respuesta = await hacerFetch(url, {
       method: "GET",
@@ -72,7 +85,7 @@ export async function peticionGithub(
       redirect: "follow",
       credentials: "omit",
       cache: "no-store",
-      signal: AbortSignal.timeout(opciones.timeoutMs ?? TIMEOUT_MS),
+      signal: senalConPlazo(opciones.timeoutMs ?? TIMEOUT_MS, plazo),
     });
     if (!respuesta.ok) {
       const cuerpo = await inicioDelCuerpoDeError(respuesta);
@@ -81,7 +94,7 @@ export async function peticionGithub(
     const leido = await leerCuerpoLimitado(respuesta, maxBytes);
     return exito({ texto: leido.texto, truncado: leido.truncado, status: respuesta.status });
   } catch (error) {
-    return fallo(errorDeExcepcion(error));
+    return fallo(plazo?.aborted ? ERROR_PLAZO_GITHUB : errorDeExcepcion(error));
   }
 }
 

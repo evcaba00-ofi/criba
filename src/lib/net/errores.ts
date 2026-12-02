@@ -67,3 +67,21 @@ export function errorDeFetch(error: unknown, url: string): ErrorRed {
     url,
   };
 }
+
+/**
+ * Señal de una petición: su timeout propio (8 s) y, si existe, el plazo
+ * global de la revisión. Lo que venza antes cancela la petición.
+ */
+export function senalConPlazo(timeoutMs: number, plazo?: AbortSignal): AbortSignal {
+  const propia = AbortSignal.timeout(timeoutMs);
+  return plazo ? AbortSignal.any([propia, plazo]) : propia;
+}
+
+/** La web no terminó antes del plazo global de la revisión. */
+export function errorDePlazo(url: string): ErrorRed {
+  return {
+    tipo: "timeout",
+    mensaje: "La web tardó demasiado en responder y se superó el tiempo máximo de la revisión.",
+    url,
+  };
+}
