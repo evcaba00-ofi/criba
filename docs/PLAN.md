@@ -14,7 +14,7 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 | T5.1 | Corregir error de Next «unstable value `Date.now()` while prerendering» en la cabecera (aparece con sesión real) | D-06, D-12 | aprobada | 1 |
 | T6 | Pantalla `/revisiones/nueva` + Server Action que valida, ejecuta las comprobaciones y guarda | D-02, D-06, D-09, D-10, D-17 (validación zod con los mismos límites que la BD: candidato 1–200, URLs ≤ 2048, notas ≤ 5000) | aprobada | 2 |
 | T7 | Pantallas `/` (listado) y `/revisiones/[id]` (informe + volver a ejecutar) | D-02, D-09, D-15, D-16, D-17 | aprobada | 1 |
-| T8 | README de despliegue y revisión final (clon limpio, historial sin secretos). Incluir nota de Windows: Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`) | D-18, D-19, D-01 | pendiente | 0 |
+| T8 | README de despliegue y revisión final (clon limpio, historial sin secretos). Incluir nota de Windows: Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`) | D-18, D-19, D-01 | en curso | 0 |
 
 ## Registro
 - 2026-12-01 — Plan creado. Arranca T1.
@@ -43,3 +43,5 @@ Registro de tareas del equipo (orquestador → `develop` → `testing`). Estados
 - 2026-12-02 — Arranca T7 (listado e informe con volver a ejecutar). Al crear, la redirección pasa a `/revisiones/[id]`.
 - 2026-12-02 — T7 aprobada por testing a la primera (339 tests, build OK). Listado en tarjetas, informe C1–C8 con jsonb validado con zod, «Volver a ejecutar» como UPDATE de la misma fila (decisión del orquestador). Aceptado: con Cache Components la página «No encontrada» sale con HTTP 200 (sin fuga de datos, `noindex`). Pendiente: prueba con sesión real y vista a 375 px.
 - 2026-12-02 — Prueba real de T7 con sesión: listado e informe correctos (C1–C3, C6–C8 ok; C4, C5 fallo; 7,5/10 ámbar), «Volver a ejecutar» muestra «Revisión actualizada…», y `/revisiones/xyz` y un uuid inexistente muestran «No encontrada». Arranca T8.
+- 2026-12-02 — El usuario autoriza crear el repositorio público `criba` en su GitHub y desplegar en Vercel desde su Chrome (perfil «Ever»). T8 parte 1: README (develop → testing); parte 2: GitHub + Vercel; parte 3: revisión final con clon limpio.
+- 2026-12-02 — T8 parte 1 (README) aprobada por testing en la vuelta 2: corregidas 2 afirmaciones falsas (claves en el navegador; cupo de GitHub: 2 peticiones/revisión). Búsqueda de secretos en todo el historial: limpio. A petición del usuario, autor de los 14 commits reescrito a su correo personal antes del primer push.
